@@ -12,22 +12,48 @@ pintadas ponto a ponto, com pintas escuras, faixa central amarelo-esverdeada,
 margens claras e pelos finos que brilham contra o fundo escuro. Uma paleta de
 lírio branco está disponível na tecla **T**.
 
-## Instalação (macOS, Apple Silicon)
+## Requisitos
 
-Requer Python 3.10 ou mais recente (testado com Python 3.13 em um Mac M1).
+- Windows 10/11, macOS (Intel ou Apple Silicon) ou Linux.
+- Python 3.10 a 3.13 (testado com Python 3.13 em um Mac M1).
+
+## Jeito mais fácil
+
+Os scripts abaixo criam o ambiente na primeira vez, instalam as dependências e
+abrem o programa.
+
+- **Windows:** dê dois cliques em `executar.bat`.
+- **macOS / Linux:** no Terminal, dentro da pasta do projeto, rode `./executar.sh`.
+
+## Instalação manual
+
+### Windows (PowerShell ou Prompt de Comando)
+
+```bat
+cd flor-generativa
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python main.py
+```
+
+Se o PowerShell bloquear a ativação do ambiente, rode uma vez
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, ou use o Prompt de Comando.
+Se o comando `py` não existir, instale o Python em python.org e marque
+**"Add python.exe to PATH"** durante a instalação.
+
+### macOS / Linux
 
 ```bash
 cd flor-generativa
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-## Execução
-
-```bash
 python main.py
 ```
+
+A janela tem 1280×820 pixels. Em telas menores, comuns em notebooks com
+Windows, ela é reduzida automaticamente para caber, sem mudar o desenho.
 
 ## Controles
 
@@ -77,7 +103,9 @@ python main.py
 ## Estrutura
 
 ```
-main.py           execução principal, eventos, interface
+main.py           execução principal, eventos, interface, janela
+executar.bat      inicia no Windows (duplo clique)
+executar.sh       inicia no macOS / Linux
 flor.py           a planta: flores, estames, pistilo, botão, comportamento
 petala.py         geometria, cores e movimento das pétalas
 caule.py          caule, pedicelos, curvas de Bézier e hastes

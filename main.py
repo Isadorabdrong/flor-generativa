@@ -33,6 +33,38 @@ from flor import Lirio
 from particulas import RastrosVento, SistemaParticulas, SpritesBrilho
 
 
+def ativar_dpi_windows() -> None:
+    """
+    No Windows com escala de exibição (125%, 150%...), o sistema estica a janela e
+    a imagem fica borrada. Declarar o programa como "DPI aware" evita isso.
+    Em outros sistemas não faz nada.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)   # Windows 8.1+
+        except (AttributeError, OSError):
+            ctypes.windll.user32.SetProcessDPIAware()        # Windows 7/8
+    except (AttributeError, OSError, ImportError):
+        pass
+
+
+def escala_para_caber() -> float:
+    """Fator (≤ 1) para a janela caber na tela, deixando espaço para barras do sistema."""
+    try:
+        largura_tela, altura_tela = pygame.display.get_desktop_sizes()[0]
+    except (pygame.error, IndexError, AttributeError):
+        return 1.0
+    if largura_tela <= 0 or altura_tela <= 0:
+        return 1.0
+    # margens: barra de tarefas + barra de título no Windows (~80 px);
+    # no macOS a barra de menus + título ocupam menos que isso
+    escala = min(1.0, (largura_tela - 20) / cfg.LARGURA, (altura_tela - 80) / cfg.ALTURA)
+    return round(escala, 3)
+
+
 class Interface:
     """Instruções e indicadores minimalistas."""
 
@@ -98,14 +130,25 @@ class Aplicacao:
     """Laço principal: eventos, simulação e renderização."""
 
     def __init__(self) -> None:
+        ativar_dpi_windows()
         pygame.init()
         pygame.display.set_caption(cfg.TITULO)
-        self.tela = pygame.display.set_mode((cfg.LARGURA, cfg.ALTURA))
+        # A cena é sempre desenhada em 1280×820 (cfg.LARGURA × cfg.ALTURA). Em telas
+        # menores (comum em notebooks Windows) a janela é reduzida para caber e a
+        # imagem é escalada ao apresentar.
+        self.escala = escala_para_caber()
+        tamanho = (round(cfg.LARGURA * self.escala), round(cfg.ALTURA * self.escala))
+        self.janela = pygame.display.set_mode(tamanho)
+        if self.escala == 1.0 and self.janela.get_bitsize() == 32:
+            self.tela = self.janela          # desenha direto na janela
+        else:
+            # tela de desenho própria, sempre em 32 bits (o pincel de pontos exige)
+            self.tela = pygame.Surface((cfg.LARGURA, cfg.ALTURA), 0, 32)
         self.relogio = pygame.time.Clock()
         self.interface = Interface()
         self.brilhos = SpritesBrilho()
         self.ambiente = Ambiente(self.brilhos, cfg.SEMENTE)
-        self._camada = pygame.Surface((cfg.LARGURA, cfg.ALTURA)).convert()
+        self._camada = pygame.Surface((cfg.LARGURA, cfg.ALTURA), 0, 32)
         self._camada_suja = True
         self._quadro = 0
         self.executando = True
@@ -154,14 +197,14 @@ class Aplicacao:
                 elif tecla == pygame.K_h:
                     self.interface.visivel = not self.interface.visivel
             elif evento.type == pygame.MOUSEMOTION:
-                self.mouse = evento.pos
-                movimento[0] += evento.rel[0]
-                movimento[1] += evento.rel[1]
+                self.mouse = self._para_cena(evento.pos)
+                movimento[0] += evento.rel[0] / self.escala
+                movimento[1] += evento.rel[1] / self.escala
                 self.mouse_ativo = True
             elif evento.type == pygame.WINDOWLEAVE:
                 self.mouse_ativo = False
             elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1 and not self.pausado:
-                self._clique(evento.pos)
+                self._clique(self._para_cena(evento.pos))
         if dt > 0:
             self.velocidade_mouse = (movimento[0] / dt, movimento[1] / dt)
 
@@ -216,6 +259,19 @@ class Aplicacao:
         self.interface.desenhar(self.tela, luz, self.ciclo.fase, self.lirio.abertura.descricao,
                                 self.vento, self.lirio.valor_abertura, self.pausado, self.relogio.get_fps())
 
+    def _para_cena(self, posicao: Tuple[int, int]) -> Tuple[float, float]:
+        """Converte coordenadas da janela para as da cena (quando a janela está reduzida)."""
+        return posicao[0] / self.escala, posicao[1] / self.escala
+
+    def _apresentar(self) -> None:
+        """Copia a cena para a janela, reduzindo-a se a janela for menor."""
+        if self.tela is self.janela:
+            return
+        if self.escala == 1.0:
+            self.janela.blit(self.tela, (0, 0))
+        else:
+            pygame.transform.smoothscale(self.tela, self.janela.get_size(), self.janela)
+
     def _ajustar_desempenho(self) -> None:
         """
         Qualidade adaptativa: se o trabalho de cada quadro passa do orçamento de
@@ -238,6 +294,7 @@ class Aplicacao:
             if not self.pausado:
                 self._atualizar(dt)
             self.desenhar()
+            self._apresentar()
             pygame.display.flip()
         pygame.quit()
 
