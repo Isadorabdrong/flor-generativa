@@ -20,6 +20,13 @@ ALTURA: int = 820
 FPS: int = 60
 TITULO: str = "Flor Generativa — um lírio feito de matemática"
 
+# Aparência da tela
+# FUNDO_LIMPO: só as flores sobre preto puro (sem estrelas, luzes desfocadas,
+# brilho de fundo nem pólen flutuando). False devolve o cenário completo.
+FUNDO_LIMPO: bool = True
+# A interface (textos e indicadores) começa oculta; a tecla H mostra/oculta.
+MOSTRAR_INTERFACE: bool = False
+
 # Semente das irregularidades orgânicas. Use None para uma planta diferente
 # a cada execução (e a cada reinício com a tecla R).
 SEMENTE: int | None = 11

@@ -42,7 +42,7 @@ python main.py
 | N              | alterna entre dia e noite                         |
 | T              | alterna a paleta (rosa / branca)                  |
 | R              | reinicia (amanhecer com as flores em botão)       |
-| H              | mostra / oculta a interface                       |
+| H              | mostra / oculta a interface (começa oculta)       |
 | Esc            | sair                                              |
 
 ## Comportamento
@@ -50,8 +50,7 @@ python main.py
 - Ao iniciar é noite e as flores são botões. O dia amanhece sozinho e cada
   flor desabrocha no seu próprio ritmo.
 - De dia as flores ficam abertas e acompanham o vento; à noite fecham
-  suavemente (sem fechar por completo) e o pólen ambiente vira pontos
-  luminosos, como vaga-lumes.
+  suavemente (sem fechar por completo).
 - Com o mouse por perto, a flor mais próxima se volta discretamente para ele
   e abre um pouco mais.
 - Com vento forte surgem rastros de ar atravessando a cena.
@@ -104,6 +103,12 @@ Se o seu Mac estiver lento, reduza em `configuracoes.py`:
 - o número de flores em `CABECAS`.
 
 ## Personalização
+
+Por padrão a tela mostra só as flores sobre preto puro, sem textos. Em
+`configuracoes.py`, `FUNDO_LIMPO = False` traz de volta o cenário completo (estrelas,
+luzes desfocadas, brilho e pólen flutuante) e `MOSTRAR_INTERFACE = True` faz os
+textos aparecerem desde o início.
+
 
 Em `configuracoes.py` é possível mudar as paletas (`PALETAS`), a posição,
 direção e tamanho de cada flor (`CABECAS`), a quantidade de folhas, a força

@@ -162,6 +162,9 @@ class Ambiente:
                 b.x = self.largura + b.raio + 40
 
     def desenhar_fundo(self, superficie: pygame.Surface, luz: float, paralaxe: Tuple[float, float]) -> None:
+        if cfg.FUNDO_LIMPO:
+            superficie.fill((0, 0, 0))   # só preto: as flores são o único elemento
+            return
         # Mistura dos fundos só é refeita quando a luz muda de forma perceptível
         if abs(luz - self._luz_cache) > 0.004:
             self._fundo_misturado.blit(self._fundo_noite, (0, 0))
@@ -198,6 +201,8 @@ class Ambiente:
     def desenhar_halo(self, superficie: pygame.Surface, centro: Tuple[float, float], luz: float,
                       raio: float) -> None:
         """Brilho suave atrás da flor: destaca o elemento principal da composição."""
+        if cfg.FUNDO_LIMPO:
+            return
         cor = misturar_cor((0.45, 0.55, 0.85), (0.95, 0.85, 0.85), luz)
         intensidade = interpolar(0.10, 0.07, luz)
         self.brilhos.desenhar(superficie, centro[0], centro[1], raio, cor, intensidade, 1.6)

@@ -176,10 +176,13 @@ class SistemaParticulas:
         return misturar_cor(cfg.COR_VAGALUME, cfg.COR_POLEN, luz)
 
     def desenhar_fundo(self, superficie: pygame.Surface, luz: float, paralaxe: Tuple[float, float]) -> None:
+        if cfg.FUNDO_LIMPO:
+            return
         self._desenhar_ambiente(superficie, luz, paralaxe, distantes=True)
 
     def desenhar_frente(self, superficie: pygame.Surface, luz: float, paralaxe: Tuple[float, float]) -> None:
-        self._desenhar_ambiente(superficie, luz, paralaxe, distantes=False)
+        if not cfg.FUNDO_LIMPO:   # pólen flutuante só no cenário completo
+            self._desenhar_ambiente(superficie, luz, paralaxe, distantes=False)
         cor = cfg.COR_POLEN
         for p in self.explosoes:
             fracao = p.vida / p.vida_maxima

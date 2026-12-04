@@ -41,7 +41,7 @@ class Interface:
         self.fonte_titulo = pygame.font.SysFont(familias, 26)
         self.fonte = pygame.font.SysFont(familias, 14)
         self.fonte_pequena = pygame.font.SysFont(familias, 12)
-        self.visivel = True
+        self.visivel = cfg.MOSTRAR_INTERFACE
 
     def _texto(self, superficie: pygame.Surface, fonte: pygame.font.Font, texto: str,
                posicao: Tuple[int, int], cor: Tuple[int, int, int], alfa: int, direita: bool = False) -> int:
@@ -55,7 +55,7 @@ class Interface:
 
     def desenhar(self, superficie: pygame.Surface, luz: float, fase: str, estado_flor: str,
                  vento: Vento, abertura: float, pausado: bool, fps: float) -> None:
-        if pausado:
+        if pausado and self.visivel:
             self._texto(superficie, self.fonte, "pausado", (cfg.LARGURA // 2 - 26, 26), (235, 235, 240), 200)
         if not self.visivel:
             return
